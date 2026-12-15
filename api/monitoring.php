@@ -255,7 +255,7 @@ try {
     if (curl_getinfo($ch, CURLINFO_HTTP_CODE) > 0) {
         $stats['services']['git']['status'] = 'up';
     }
-    curl_close($ch);
+    unset($ch);
 } catch (Exception $e) {}
 
 // 7. Get PHP Runtime Health

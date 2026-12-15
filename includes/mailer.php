@@ -94,7 +94,7 @@ class Mailer {
                 $relatedParts .= $contentPart;
 
                 foreach ($this->inlineImages as $cid => $path) {
-                    $mimeType = (file_exists($path) ? mime_content_type($path) : '') ?: 'image/png';
+                    $mimeType = $this->detectMimeType($path, 'image/png');
                     $imgData  = file_exists($path) ? chunk_split(base64_encode(file_get_contents($path))) : '';
                     $filename = basename($path);
 
@@ -128,7 +128,7 @@ class Mailer {
                 foreach ($this->attachments as $att) {
                     $path     = $att['path'];
                     $name     = $att['name'];
-                    $mimeType = (file_exists($path) ? mime_content_type($path) : '') ?: 'application/octet-stream';
+                    $mimeType = $this->detectMimeType($path, 'application/octet-stream');
                     $data     = file_exists($path) ? chunk_split(base64_encode(file_get_contents($path))) : '';
 
                     $fullBody .= "--$mixedBoundary\r\n";
@@ -151,7 +151,7 @@ class Mailer {
                 foreach ($this->attachments as $att) {
                     $path     = $att['path'];
                     $name     = $att['name'];
-                    $mimeType = (file_exists($path) ? mime_content_type($path) : '') ?: 'application/octet-stream';
+                    $mimeType = $this->detectMimeType($path, 'application/octet-stream');
                     $data     = file_exists($path) ? chunk_split(base64_encode(file_get_contents($path))) : '';
 
                     $fullBody .= "--$mixedBoundary\r\n";
@@ -177,6 +177,40 @@ class Mailer {
             if ($this->connection) fclose($this->connection);
             return false;
         }
+    }
+
+    private function detectMimeType(string $path, string $fallback = 'application/octet-stream'): string {
+        if (!file_exists($path)) {
+            return $fallback;
+        }
+        if (function_exists('mime_content_type')) {
+            $detected = @mime_content_type($path);
+            if ($detected) {
+                return $detected;
+            }
+        }
+        $ext = strtolower(pathinfo($path, PATHINFO_EXTENSION));
+        $map = [
+            'png'  => 'image/png',
+            'jpg'  => 'image/jpeg',
+            'jpeg' => 'image/jpeg',
+            'gif'  => 'image/gif',
+            'webp' => 'image/webp',
+            'svg'  => 'image/svg+xml',
+            'pdf'  => 'application/pdf',
+            'zip'  => 'application/zip',
+            'gz'   => 'application/gzip',
+            'tar'  => 'application/x-tar',
+            'sql'  => 'application/sql',
+            'txt'  => 'text/plain',
+            'log'  => 'text/plain',
+            'csv'  => 'text/csv',
+            'json' => 'application/json',
+            'xml'  => 'application/xml',
+            'html' => 'text/html',
+            'htm'  => 'text/html',
+        ];
+        return $map[$ext] ?? $fallback;
     }
 
     private function sendCommand(string $cmd) {

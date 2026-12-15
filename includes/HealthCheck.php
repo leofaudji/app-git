@@ -32,7 +32,7 @@ class HealthCheck {
         $responseTime = round($endTime - $startTime, 4);
         $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
         $error = curl_error($ch);
-        curl_close($ch);
+        unset($ch);
 
         $status = ($httpCode >= 200 && $httpCode < 400) ? 'up' : 'down';
         $errorMessage = $error ?: ($status === 'down' ? "HTTP Error: $httpCode" : null);

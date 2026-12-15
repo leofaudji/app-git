@@ -37,7 +37,7 @@ curl_setopt($ch, CURLOPT_HEADER, true); // Include headers in output
 
 $response = curl_exec($ch);
 $info = curl_getinfo($ch);
-curl_close($ch);
+unset($ch);
 
 header('Content-Type: text/plain');
 echo "Simulating Webhook POST to $url\n";

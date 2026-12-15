@@ -137,7 +137,7 @@ function probeUrl(string $url, bool $getHeaders = false): array {
     $response = curl_exec($ch);
     $headerSize = curl_getinfo($ch, CURLINFO_HEADER_SIZE);
     $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-    curl_close($ch);
+    unset($ch);
 
     $headerStr = substr($response, 0, $headerSize);
     $body = substr($response, $headerSize);
